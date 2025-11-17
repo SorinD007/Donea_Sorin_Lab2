@@ -12,24 +12,26 @@ namespace Donea_Sorin_Lab2.Pages.Books
 {
     public class CreateModel : PageModel
     {
-        private readonly Donea_Sorin_Lab2.Data.Donea_Sorin_Lab2Context _context;
+        private readonly Donea_Sorin_Lab2Context _context;
 
-        public CreateModel(Donea_Sorin_Lab2.Data.Donea_Sorin_Lab2Context context)
+        public CreateModel(Donea_Sorin_Lab2Context context)
         {
             _context = context;
         }
 
         public IActionResult OnGet()
         {
-            ViewData["PublisherID"] = new SelectList(_context.Set<Publisher>(), "ID",
-"PublisherName");
+            ViewData["PublisherID"] = new SelectList(_context.Set<Publisher>(), "ID", "PublisherName");
+
+            // 🔥 AICI este ce îți lipsea — dropdown pentru Author
+            ViewData["AuthorID"] = new SelectList(_context.Set<Author>(), "ID", "LastName");
+
             return Page();
         }
 
         [BindProperty]
         public Book Book { get; set; } = default!;
 
-        // For more information, see https://aka.ms/RazorPagesCRUD.
         public async Task<IActionResult> OnPostAsync()
         {
             if (!ModelState.IsValid)

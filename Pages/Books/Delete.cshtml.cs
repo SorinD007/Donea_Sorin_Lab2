@@ -12,9 +12,9 @@ namespace Donea_Sorin_Lab2.Pages.Books
 {
     public class DeleteModel : PageModel
     {
-        private readonly Donea_Sorin_Lab2.Data.Donea_Sorin_Lab2Context _context;
+        private readonly Donea_Sorin_Lab2Context _context;
 
-        public DeleteModel(Donea_Sorin_Lab2.Data.Donea_Sorin_Lab2Context context)
+        public DeleteModel(Donea_Sorin_Lab2Context context)
         {
             _context = context;
         }
@@ -29,16 +29,18 @@ namespace Donea_Sorin_Lab2.Pages.Books
                 return NotFound();
             }
 
-            var book = await _context.Book.FirstOrDefaultAsync(m => m.ID == id);
+            // 🔹 Include Author și Publisher
+            var book = await _context.Book
+                .Include(b => b.Author)
+                .Include(b => b.Publisher)
+                .FirstOrDefaultAsync(m => m.ID == id);
 
             if (book == null)
             {
                 return NotFound();
             }
-            else
-            {
-                Book = book;
-            }
+
+            Book = book;
             return Page();
         }
 

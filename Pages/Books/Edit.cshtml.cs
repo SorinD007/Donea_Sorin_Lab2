@@ -13,9 +13,9 @@ namespace Donea_Sorin_Lab2.Pages.Books
 {
     public class EditModel : PageModel
     {
-        private readonly Donea_Sorin_Lab2.Data.Donea_Sorin_Lab2Context _context;
+        private readonly Donea_Sorin_Lab2Context _context;
 
-        public EditModel(Donea_Sorin_Lab2.Data.Donea_Sorin_Lab2Context context)
+        public EditModel(Donea_Sorin_Lab2Context context)
         {
             _context = context;
         }
@@ -30,23 +30,30 @@ namespace Donea_Sorin_Lab2.Pages.Books
                 return NotFound();
             }
 
-            var book =  await _context.Book.FirstOrDefaultAsync(m => m.ID == id);
+            var book = await _context.Book
+                .Include(b => b.Author)
+                .Include(b => b.Publisher)
+                .FirstOrDefaultAsync(m => m.ID == id);
+
             if (book == null)
             {
                 return NotFound();
             }
+
             Book = book;
-            ViewData["PublisherID"] = new SelectList(_context.Set<Publisher>(), "ID",
-"PublisherName");
+
+            ViewData["PublisherID"] = new SelectList(_context.Publisher, "ID", "PublisherName");
+            ViewData["AuthorID"] = new SelectList(_context.Author, "ID", "LastName");
+
             return Page();
         }
 
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more information, see https://aka.ms/RazorPagesCRUD.
         public async Task<IActionResult> OnPostAsync()
         {
             if (!ModelState.IsValid)
             {
+                ViewData["PublisherID"] = new SelectList(_context.Publisher, "ID", "PublisherName");
+                ViewData["AuthorID"] = new SelectList(_context.Author, "ID", "LastName");
                 return Page();
             }
 

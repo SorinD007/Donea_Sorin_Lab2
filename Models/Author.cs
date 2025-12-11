@@ -1,12 +1,20 @@
-﻿namespace Donea_Sorin_Lab2.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Donea_Sorin_Lab2.Models
 {
     public class Author
     {
-        public int ID { get; set; }  // cheia primară
+        public int ID { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
-
-        // Relație: un autor poate avea mai multe cărți
+        [Display(Name = "Full Name")]
+        public string FullName
+        {
+            get
+            {
+                return FirstName + " " + LastName;
+            }
+        }
         public ICollection<Book>? Books { get; set; }
     }
 }

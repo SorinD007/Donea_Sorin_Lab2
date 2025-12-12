@@ -1,11 +1,13 @@
-﻿using Donea_Sorin_Lab2.Data;
-using Donea_Sorin_Lab2.Models;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering; // Esențial pentru SelectList
+using Microsoft.EntityFrameworkCore; // Esențial pentru Include, dacă este necesar
+using Donea_Sorin_Lab2.Data;
+using Donea_Sorin_Lab2.Models;
 
 namespace Donea_Sorin_Lab2.Pages.Borrowings
 {
@@ -18,31 +20,16 @@ namespace Donea_Sorin_Lab2.Pages.Borrowings
             _context = context;
         }
 
+        // Metoda OnGet() populează listele derulante (SelectList)
         public IActionResult OnGet()
         {
-            // Populează lista de Cărți cu Titlu și Numele Complet al Autorului
-            var bookList = _context.Book
-                .Include(b => b.Author)
-                .Select(x => new
-                {
-                    x.ID,
-                    BookFullName = x.Title + " - " +
-                                  (x.Author != null ? x.Author.FullName : "Fără Autor")
-                })
-                .ToList();
+            // 1. Populează lista pentru Membri
+            // Folosește FullName (FirstName + LastName) pentru afișarea în listă
+            ViewData["MemberID"] = new SelectList(_context.Member, "ID", "FullName");
 
-            ViewData["BookID"] = new SelectList(bookList, "ID", "BookFullName");
-
-            // Populează lista de Membri cu FullName
-            var memberList = _context.Member
-                .Select(m => new
-                {
-                    m.ID,
-                    m.FullName
-                })
-                .ToList();
-
-            ViewData["MemberID"] = new SelectList(memberList, "ID", "FullName");
+            // 2. Populează lista pentru Cărți
+            // Folosește Titlul cărții
+            ViewData["BookID"] = new SelectList(_context.Book, "ID", "Title");
 
             return Page();
         }
@@ -50,16 +37,21 @@ namespace Donea_Sorin_Lab2.Pages.Borrowings
         [BindProperty]
         public Borrowing Borrowing { get; set; } = default!;
 
+
+        // Metoda OnPostAsync() gestionează salvarea datelor
         public async Task<IActionResult> OnPostAsync()
         {
-           
-
-            if (!ModelState.IsValid)
+            if (!ModelState.IsValid || _context.Borrowing == null || Borrowing == null)
             {
-
-                OnGet();
+                // Re-populează ViewData în caz de eroare de validare
+                ViewData["MemberID"] = new SelectList(_context.Member, "ID", "FullName");
+                ViewData["BookID"] = new SelectList(_context.Book, "ID", "Title");
                 return Page();
             }
+
+            // Asigură că BorrowDate este setată la data curentă, deoarece este ascunsă (hidden) în formular
+            // Deși ați setat-o în HTML, o reconfirmăm aici (sau puteți scoate câmpul din HTML și doar seta aici)
+            Borrowing.BorrowDate = DateTime.Now;
 
             _context.Borrowing.Add(Borrowing);
             await _context.SaveChangesAsync();
